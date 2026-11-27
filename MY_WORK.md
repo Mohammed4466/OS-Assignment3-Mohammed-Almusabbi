@@ -32,11 +32,11 @@
 
 | Field | Your Answer |
 |-------|-------------|
-| **Full Name** | [Write your full name here] |
-| **Student ID** | [Write your student ID here] |
-| **University Email** | [yourid]@std.psau.edu.sa |
-| **GitHub Username** | [your-github-username] |
-| **Repository Link** | [Paste your repository link here] |
+| **Full Name** | [Mohammed Shaddad Almusabbi] |
+| **Student ID** | [446050919] |
+| **University Email** | [446050919]@std.psau.edu.sa |
+| **GitHub Username** | [Mohammed4466] |
+| **Repository Link** | [https://github.com/Mohammed4466/OS-Assignment3-Mohammed-Almusabbi] |
  
 ---
 
@@ -132,16 +132,17 @@
 
 ## Your Development Log
 
-### Entry 1 - [Date and Time]
-**What I did**:
+### Entry 1 - [Nov 27, 2026, 10:35 PM]
+**What I did**:I forked the starter repository, renamed it, and opened it in VS Code. I ran the starter code and set my student ID.
 
-**Details**:
+**Details**:First I ran the code without any change and saved the output. Then I changed the student ID on line 304 to 446050919 and ran it again. I saved this output too, because I need it for Question 1.
 
-**Challenges**:
 
-**Solution**:
+**Challenges**:The code did not work well. In the first run, all CPUs crashed with a NullPointerException. In the second run, CPU-1 and CPU-2 took the same process (P1) at the same time, and CPU-1 crashed.
 
-**Time spent**:
+**Solution**:I understood that this is a race condition, because many CPUs use the ready queue at the same time without a lock. I will fix it in Feature 1 with a ReentrantLock.
+
+**Time spent**:50 minutes
 
 ---
 
