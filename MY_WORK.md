@@ -160,16 +160,16 @@
 
 ---
 
-### Entry 3 - [Date and Time]
-**What I did**:
+### Entry 3 - [Nov 28, 2026, 3:55 AM]
+**What I did**: I added Feature 2 (locks on the shared counters).
 
-**Details**:
+**Details**: I added three locks, one for each counter. I protected the three update methods and the three getters with try/finally.
 
-**Challenges**:
+**Challenges**: I had to choose one lock for all counters or one lock for each counter.
 
-**Solution**:
+**Solution**: I chose one lock for each counter because they are independent. Now context switches is 33/33 in every run.
 
-**Time spent**:
+**Time spent**: 35 minutes
 
 ---
 
