@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.Random;
 import java.util.concurrent.locks.ReentrantLock;   // Feature 1 and 2: mutex lock
-// TODO (Feature 3):               import java.util.concurrent.Semaphore;
+import java.util.concurrent.Semaphore;             // Feature 3: counting semaphore
 
 // ANSI Color Codes for enhanced terminal output (same as Assignment 1)
 class Colors {
@@ -146,7 +146,9 @@ class ReadyQueue {
     // Feature 1: ONE mutex lock that protects BOTH list and map (they must always change together)
     private final ReentrantLock queueLock = new ReentrantLock();
     // TODO Feature 3: declare the counting semaphore that counts the processes waiting in the ready queue here
-
+        // Feature 3: counting semaphore = number of processes currently waiting in the ready queue.
+    // Initial value 0 because the queue is empty when it is created (nothing available yet).
+    final Semaphore readyCount = new Semaphore(0);
     // Add a process to the ready queue (new process, or a process that did not finish its quantum)
     public void add(Process process) {
                 // Feature 1: critical section - only one thread can modify list and map at a time
@@ -159,7 +161,8 @@ class ReadyQueue {
             queueLock.unlock();   // always released, even if an exception happens
         }
 
-        // TODO Feature 3: signal that one more process is available in the queue
+                // Feature 3: signal that one more process is available (wakes up one blocked CPU if any)
+        readyCount.release();
 
         System.out.println(Colors.BLUE + "  ➕ " + Colors.BOLD + Colors.CYAN + process.getName() + Colors.RESET +
                 Colors.BLUE + " (Priority: " + process.getPriority() + ") added to ready queue" + Colors.RESET +
@@ -311,23 +314,25 @@ class CpuWorker extends Thread {
         this.readyQueue = readyQueue;
     }
 
-    @Override
+        @Override
     public void run() {
         while (SharedStats.getCompletedProcessCount() < SharedStats.totalProcesses) {
 
-            // TODO Feature 3: replace this polling loop by a blocking wait on the counting semaphore
-            Thread thread = readyQueue.poll();
-            if (thread == null) {
-                // ⚠️ BUSY WAITING: the CPU keeps checking an empty queue instead of sleeping until
-                // a process is available. It wastes CPU time and needs the "completed == total" test above to stop.
-                SharedStats.busyWaitPolls.incrementAndGet();      // (counted for the verification block)
-                try {
-                    Thread.sleep(20);
-                } catch (InterruptedException e) {
-                    return;
-                }
-                continue;
+            // Feature 3: BLOCK (no busy waiting) until a process is available in the ready queue.
+            // The CPU sleeps here and does not use CPU time until add() or the shutdown signal calls release().
+            try {
+                readyQueue.readyCount.acquire();
+            } catch (InterruptedException e) {
+                return;
             }
+
+            // Feature 3: woken up by the shutdown signal -> all processes are completed, so this CPU stops
+            if (SharedStats.getCompletedProcessCount() == SharedStats.totalProcesses) {
+                return;
+            }
+
+            // The semaphore guarantees that one process is waiting, so poll() never returns null here
+            Thread thread = readyQueue.poll();
 
             Process process = readyQueue.processOf(thread);
             System.out.println(Colors.MAGENTA + "  ┌─ [CPU-" + cpuId + "] picks " + Colors.BRIGHT_CYAN +
@@ -346,8 +351,11 @@ class CpuWorker extends Thread {
                 readyQueue.add(process);         // not finished: back to the ready queue
             }
 
-            // TODO Feature 3: when the LAST process has completed, wake up the CPUs that are blocked on the
-            // semaphore so that they can terminate (otherwise they would wait forever!)
+            // Feature 3: clean shutdown - the CPU that sees the LAST completion wakes up all the CPUs
+            // blocked on acquire(), so they can stop (otherwise they would wait forever)
+            if (SharedStats.getCompletedProcessCount() == SharedStats.totalProcesses) {
+                readyQueue.readyCount.release(SharedStats.totalCPUs);
+            }
         }
     }
 }

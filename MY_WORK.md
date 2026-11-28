@@ -173,16 +173,16 @@
 
 ---
 
-### Entry 4 - [Date and Time]
-**What I did**:
+### Entry 4 - [Nov 28, 2026, 1:00 PM]
+**What I did**: I added Feature 3 (counting semaphore instead of busy waiting).
 
-**Details**:
+**Details**: I added a Semaphore called readyCount with initial value 0. I call release() in add() and acquire() in CpuWorker before taking a process. I removed the busy waiting code (Thread.sleep(20) and the null check).
 
-**Challenges**:
+**Challenges**: At the end, the CPUs that wait on acquire() would sleep forever because no new process comes.
 
-**Solution**:
+**Solution**: The CPU that sees the last process complete calls release(totalCPUs) to wake up all CPUs, and they stop. Now all 4 lines are ✔ and busy-waiting polls is 0.
 
-**Time spent**:
+**Time spent**: 65 minutes
 
 ---
 
