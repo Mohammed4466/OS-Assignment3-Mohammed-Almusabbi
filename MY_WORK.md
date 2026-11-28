@@ -146,16 +146,17 @@
 
 ---
 
-### Entry 2 - [Date and Time]
-**What I did**:
+### Entry 2 - [Nov 28, 2026, 2:50 AM]
+**What I did**:I added Feature 1. I protected the ready queue with a ReentrantLock.
 
-**Details**:
+**Details**:I added the import and created one lock called queueLock in ReadyQueue. I used it in add(), poll(), processOf() and snapshot() with lock() and try/finally. I used one lock for both list and map because they always change together.
 
-**Challenges**:
 
-**Solution**:
+**Challenges**:At first I did not understand why the return in poll() is inside the try block. I was not sure if the lock is released after return.
 
-**Time spent**:
+**Solution**:I learned that the finally block always runs, even after return, so the lock is always released. I ran the program 5 times: no exceptions and no CPU took the same process. Context switches was still 32 instead of 33, which is Feature 2.
+
+**Time spent**:50 minutes
 
 ---
 
