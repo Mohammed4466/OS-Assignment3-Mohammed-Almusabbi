@@ -199,16 +199,16 @@
 
 ---
 
-### Entry 6 - [Optional - Date and Time]
-**What I did**:
+### Entry 6 - [Nov 29, 2026, 12:10 AM]
+**What I did**: I wrote the reflection answers and the summaries.
 
-**Details**:
+**Details**: I wrote 4 short answers using what I did in the three features.
 
-**Challenges**:
+**Challenges**: It was hard to explain the semaphore with simple words.
 
-**Solution**:
+**Solution**: I explained it with my own output: the value starts at 0 and becomes 15.
 
-**Time spent**:
+**Time spent**: 80 minutes
 
 ---
 
@@ -216,13 +216,13 @@
 
 > 💡 **TIP:** Fill this in **last**, after all entries are written.
 
-**Total time spent on assignment**: [X hours]
+**Total time spent on assignment**: [7 hours]
 
-**Most challenging part**:
+**Most challenging part**: The semaphore and the shutdown in Feature 3.
 
-**Most interesting learning**:
+**Most interesting learning**: A lock fixes a lost update, and a semaphore lets a CPU sleep instead of busy waiting.
 
-**What I would do differently next time**:
+**What I would do differently next time**: Start earlier and commit after each small step.
 
 ---
 
@@ -242,7 +242,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+[I learned that a race condition happens when two CPUs use the same data at the same time. In my starter run, the CPUs crashed because one read the queue while the other removed from it. After Feature 2, context switches changed from 32 to 33. A ReentrantLock lets only one thread enter the critical section. I also learned to put unlock() in finally.]
 
 ## Question 2: What was the most challenging part of this assignment?
 
@@ -250,7 +250,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+[The hardest part was the semaphore in Feature 3. I did not understand why the initial value is 0. Then I understood that the queue is empty at the start. The shutdown was also hard, because blocked CPUs wait forever. The last CPU must call release(totalCPUs) to wake them up.]
 
 ## Question 3: How did you overcome the challenges you faced?
 
@@ -258,7 +258,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+[I did one feature at a time. After each change, I ran the program 5 times. I checked the verification block every time. I read my output line by line to see which CPU took which process. When I did not understand something, I asked for an explanation and then tested it.]
 
 ## Question 4: Where can synchronization concepts be applied in real-world applications?
 
@@ -266,7 +266,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+[In banking, a lock stops a lost update when two people use the same account. In seat booking, it stops two people from booking the same seat. A website visitor counter is like my context switch counter. A print queue is like my ready queue. All of them have shared data and a lock or semaphore.]
 
 ### Optional: What would you like to learn more about?
 
@@ -385,13 +385,13 @@ This is the Producer-Consumer problem. A deadlock happens if a thread holds the 
 ## Summary
 
 **Key concepts I understood through these questions:**
-1.
-2.
-3.
+1. A race condition loses an update when two threads read and write together.
+2. A ReentrantLock gives mutual exclusion, and unlock() must be in finally.
+3. A semaphore replaces busy waiting, and the last CPU must wake up the others.
 
 **Concepts I need to study more:**
-1.
-2.
+1. Deadlock and the four necessary conditions.
+2. Fair locks and bounded waiting.
 
 ---
 
