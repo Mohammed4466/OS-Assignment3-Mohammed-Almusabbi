@@ -186,16 +186,16 @@
 
 ---
 
-### Entry 5 - [Date and Time]
-**What I did**:
+### Entry 5 - [Nov 28, 2026, 2:15 PM]
+**What I did**: I wrote the answers for the 4 technical questions.
 
-**Details**:
+**Details**: I used my starter output and my final output for Question 1, and made a table of my locks for Question 2.
 
-**Challenges**:
+**Challenges**: My starter run showed 0 busy-waiting polls because the CPUs crashed early.
 
-**Solution**:
+**Solution**: I used the number from my run after Feature 1 and 2 (13 polls).
 
-**Time spent**:
+**Time spent**: 1 hour
 
 ---
 
@@ -300,20 +300,36 @@
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+[In my starter run, all counters were 0 instead of 33, 15 and 122042. Both CPUs crashed with a NullPointerException, because one CPU read the queue while the other CPU removed from it. On a real machine, the OS can stop a thread between the read and the write, even without RaceWindow. It is hard to detect because it happens rarely and randomly.]
 
 Verification block of the **original starter**:
 ```
-[Paste the verification block (or the exception/watchdog message) of the starter here]
+[Exception in thread "CPU-2" Exception in thread "CPU-1" java.lang.NullPointerException: Cannot read field "next" because "this.next" is null
+        at ReadyQueue.snapshot(SchedulerSimulationSync.java:151)
+
+═══ VERIFICATION (expected values are computed from YOUR seed) ═══
+  Context switches (quanta executed)     expected 33       observed 0        ✘ MISMATCH
+  Completed processes                    expected 15       observed 0        ✘ MISMATCH
+  Total service time (ms)                expected 122042   observed 0        ✘ MISMATCH
+  Busy-waiting polls (must be 0)         expected 0        observed 0        ✔
+  ✘ At least one check failed (see the ✘ lines above): a race condition or busy waiting is still present.]
 ```
 
 Verification block of **my final version**:
 ```
-[Paste the verification block of your final version here (all lines ✔)]
+[═══ VERIFICATION (expected values are computed from YOUR seed) ═══
+  Context switches (quanta executed)     expected 33       observed 33       ✔
+  Completed processes                    expected 15       observed 15       ✔
+  Total service time (ms)                expected 122042   observed 122042   ✔
+  Busy-waiting polls (must be 0)         expected 0        observed 0        ✔
+  ✔ All shared values are consistent.]
 ```
 
 **Explanation of the timeline:**
-[Explain the lost update step by step.]
+[CPU-1 reads contextSwitchCount = 12, then pauses.
+CPU-2 also reads 12.
+CPU-1 writes 13, and CPU-2 also writes 13.
+The result is 13 instead of 14: one update is lost.]
 
 ## Question 2: Critical Sections and Lock Granularity
 
@@ -323,12 +339,21 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+[I used one lock for each counter because they are independent, so CPUs wait less. The ready queue has its own lock because it is different data. Only the thread with the lock can enter, and unlock() is always in finally, so mutual exclusion and progress are guaranteed. A default ReentrantLock is not fair, so a thread could wait longer than others.]
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
 | [e.g., `ReadyQueue.poll()`] | [lock name] | [reason] |
-| [...] | [...] | [...] |
+| `ReadyQueue.add()` | `queueLock` | Many CPUs add to the queue |
+| `ReadyQueue.poll()` | `queueLock` | Two CPUs could take the same process |
+| `ReadyQueue.processOf()` | `queueLock` | The map can change while reading |
+| `ReadyQueue.snapshot()` | `queueLock` | The list can change while reading |
+| `incrementContextSwitch()` | `contextSwitchLock` | Lost update |
+| `getContextSwitchCount()` | `contextSwitchLock` | Safe read |
+| `incrementCompletedProcess()` | `completedLock` | Lost update |
+| `getCompletedProcessCount()` | `completedLock` | Safe read |
+| `addServiceTime()` | `serviceTimeLock` | Lost update |
+| `getTotalServiceTime()` | `serviceTimeLock` | Safe read |
 
 ## Question 3: Busy Waiting vs Semaphore
 
@@ -338,7 +363,7 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+[In the starter, a CPU that found the queue empty slept 20 ms and checked again, which wastes CPU time. My starter run showed 0 polls because the CPUs crashed early, but after Feature 1 and 2 it was 13. My semaphore counts the processes in the queue: it starts at 0 (empty queue) and becomes 15 after the initial add() calls. The last CPU calls release(totalCPUs) to wake up the blocked CPUs, otherwise they wait forever.]
 
 ## Question 4: Classical Problems and Deadlock
 
@@ -347,15 +372,15 @@ Verification block of **my final version**:
 > 💡 **TIP:** Recall the bounded-buffer solution of the slides (`empty`, `full`, `mutex`) and the order of `wait()` calls in the producer and the consumer. For the deadlock, think about a producer that holds the mutex while waiting for a free slot that only a consumer (who needs the mutex) can create.
 
 **Your Answer:** *(3-5 sentences)*
-
+This is the Producer-Consumer problem. A deadlock happens if a thread holds the mutex while waiting on a semaphore. To avoid it, wait on the semaphore first, then take the mutex.
 **Classical problem and roles**:
-[Name the problem; who is the producer, who is the consumer?]
+[Producer-Consumer; Producers: main and the CPUs that put a process back. Consumers: the CPUs that take a process.]
 
 **Semaphores for a bounded queue (name and initial value)**:
-[Name the three semaphores and their initial values.]
+[mutex = 1, empty = K, full = 0.]
 
 **Deadlock scenario and prevention**:
-[Describe the scenario and the necessary condition you would break.]
+[A producer holds the mutex and waits for a free place, but the consumer needs the mutex to free a place. Both wait forever. I would break "hold and wait".]
 
 ## Summary
 
